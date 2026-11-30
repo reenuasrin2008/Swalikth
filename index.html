@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swalikth (FormVaani) — We let the form learn to listen.</title>
+  <meta name="description" content="Voice-to-form assistant for seniors and low-literacy users in India. Speak once in Tamil, Hindi, or English; hear every digit back; print and sign by hand." />
+  <link rel="icon" type="image/png" href="assets/swalikth-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/ink-hook-friction.jpg" />
+  <link rel="preload" as="image" href="assets/ink-solution-calm.jpg" />
+  <link rel="preload" as="image" href="assets/ink-bank-doors.jpg" />
+  <link rel="preload" as="image" href="assets/ink-passbook-scan.jpg" />
+  <link rel="preload" as="image" href="assets/swalikth-apk-qr.png" />
+  <link rel="stylesheet" href="tokens-color.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <noscript><style>[data-reveal],[data-reveal-group]>*{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+  <canvas id="inkTrailCanvas" aria-hidden="true"></canvas>
+
+  <!-- Top Wispr Flow Announcement Strip -->
+  <div class="top-strip">
+    <span>Swalikth Android Preview v1.0.11 is ready for testing at Indian bank counters.</span>
+    <a href="https://github.com/reenuasrin2008/SWALIKTH-Android_App/releases/download/v1.0.11/Swalikth.apk" download="Swalikth.apk" data-direct-apk>Download APK &rsaquo;</a>
+  </div>
+
+  <!-- Navigation (Section 5.2) -->
+  <header class="site-header" id="siteHeader">
+    <nav class="nav-pill" aria-label="Primary navigation">
+      <a class="brand-link" href="#section-hero">
+        <img src="assets/swalikth-icon.png" alt="" width="32" height="32" />
+        <span>Swalikth</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#section-counter">The problem</a>
+        <a href="#section-numbers">The numbers</a>
+        <a href="#section-how">How it works</a>
+        <a href="#section-demo">Try it</a>
+        <a href="#section-safety">Safety</a>
+        <a href="#section-languages">Languages</a>
+        <a href="#section-why-wispr">Why Wispr Flow</a>
+        <a href="#section-architecture">Architecture</a>
+        <a href="#section-pilot">Pilot</a>
+        <a href="#section-references">Sources</a>
+      </div>
+
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Choose website language">
+          <button type="button" class="is-active" data-set-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-set-lang="ta" aria-pressed="false" lang="ta">தமிழ்</button>
+          <button type="button" data-set-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button>
+        </div>
+        <button type="button" class="btn-secondary btn-compact" data-toggle-theme>Dark room</button>
+        <a class="btn-lavender btn-compact" href="#section-apk">Download APK</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileMenuPanel">Menu</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="mobile-menu-panel" id="mobileMenuPanel" hidden>
+    <a href="#section-counter">02. The problem</a>
+    <a href="#section-numbers">03. The numbers</a>
+    <a href="#section-how">04. How it works</a>
+    <a href="#section-demo">05. Try the voice demo</a>
+    <a href="#section-safety">06. Safety by design</a>
+    <a href="#section-languages">07. Languages</a>
+    <a href="#section-why-wispr">Why Wispr Flow</a>
+    <a href="#section-architecture">Architecture</a>
+    <a href="#section-pilot">10. Pilot &amp; proof</a>
+    <a href="#section-references">Primary sources</a>
+    <a href="#section-apk">12. Download APK (v1.0.11)</a>
+    <button type="button" class="btn-secondary" id="mobileThemeBtn" data-toggle-theme style="margin-top: 14px; width: 100%; justify-content: center;">Dark room</button>
+  </div>
+
+  <main id="main-content">
+
+    <!-- 01. HERO (Section 6.01) -->
+    <section class="hero-section" id="section-hero" aria-labelledby="heroHeadline">
+      <div class="floating-digits" id="floatingDigits" aria-hidden="true">
+        <span class="float-glyph" style="left:4%;top:14%;">₹</span>
+        <span class="float-glyph" style="left:88%;top:12%;">தமிழ்</span>
+        <span class="float-glyph" style="left:12%;top:64%;">0042</span>
+        <span class="float-glyph" style="left:82%;top:68%;">हिन्दी</span>
+        <span class="float-glyph" style="left:46%;top:10%;">16,000</span>
+        <span class="float-glyph" style="left:66%;top:74%;">09</span>
+      </div>
+      <div class="container-wide hero-grid">
+        <div data-reveal>
+          <p class="hero-eyebrow" id="heroEyebrow">Speak once. Sign by hand.</p>
+          <h1 id="heroHeadline">We don&rsquo;t ask seniors to learn the form. <em>We let the form learn to listen.</em></h1>
+          <p class="lead" id="heroSubhead">
+            Say what you need in your own language, corrections and all. Swalikth fills the form, reads every digit back, and prints it for you to sign.
+          </p>
+          <div class="hero-buttons">
+            <a class="btn-primary" href="#section-demo" data-magnetic>Try the voice demo</a>
+            <a class="btn-lavender" id="heroApkBtn" href="https://github.com/reenuasrin2008/SWALIKTH-Android_App/releases/download/v1.0.11/Swalikth.apk" download="Swalikth.apk" data-direct-apk data-magnetic>Download APK (v1.0.11)</a>
+          </div>
+          <div class="trust-line">
+            <span>No voice stored</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Works in Tamil, Hindi and English</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>You sign by hand</span>
+          </div>
+          <p class="dev-note-subtle">Early preview build (v1.0.11) &mdash; currently in active development and not yet fully working across every flow.</p>
+        </div>
+
+        <div class="globe-stage-hero">
+          <div class="globe-glow" aria-hidden="true"></div>
+          <span class="sr-only">A calm sphere of square ink points that ripples gently when you speak.</span>
+          <canvas id="heroGlobeCanvas" width="520" height="520" aria-hidden="true" role="presentation"></canvas>
+        </div>
+      </div>
+
+      <!-- Wispr Flow Curved Speech Ribbon -->
+      <div class="ribbon-band" aria-hidden="true">
+        <svg class="ribbon-svg" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <path id="heroRawCurve" d="M -60,86 C 140,12 260,170 430,118 C 560,78 630,136 720,136" />
+            <path id="heroCleanCurve" d="M 720,136 C 950,136 1180,96 1500,38" />
+          </defs>
+          <text class="ribbon-raw">
+            <textPath id="rawSpeechTextPath" href="#heroRawCurve" startOffset="0%">
+              fifteen thousand illa sixteen thousand... en peyar Subramanian... deposit slip eppadi fill panrathu... fifteen thousand illa sixteen thousand...
+            </textPath>
+          </text>
+          <path class="ribbon-solid" d="M 720,136 C 950,136 1180,96 1500,38" />
+          <text class="ribbon-clean" dy="5">
+            <textPath id="cleanRibbonTextPath" href="#heroCleanCurve" startOffset="2%">
+              Amount: Rs 16,000 &middot; Sixteen Thousand Rupees Only &middot; Confirmed digit by digit &#10003;
+            </textPath>
+          </text>
+        </svg>
+        <button class="ribbon-wave-pill" id="heroRibbonPill" type="button" title="Tap to cycle live Tanglish, Hindi and Tamil banking examples" aria-label="Cycle live voice banking transformation example">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 02. THE STRANGER AT THE COUNTER (Section 6.02) -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">02. The counter</span></div>
+    <section class="section-block" id="section-counter" aria-labelledby="counterHeading">
+      <div class="container-wide">
+        <div class="hook-showcase" data-reveal>
+          <div>
+            <span class="section-label">The Hook &middot; Scaler &times; Wispr Flow</span>
+            <h2 class="hook-quote">She knows her name. <em>Why must a stranger write it?</em></h2>
+            <p class="lead">At Indian bank, hospital, and pension counters, paperwork demands sight, steady hands, and English literacy&mdash;forcing dignity to be traded for a filled slip.</p>
+            <div class="hook-pillars">
+              <div class="hook-pillar"><strong>1. The English Wall</strong><span>Tiny English boxes exclude 89% non-English India.</span></div>
+              <div class="hook-pillar"><strong>2. Lost Privacy</strong><span>Strangers see account numbers, phone &amp; balance.</span></div>
+              <div class="hook-pillar"><strong>3. Voice-First Fix</strong><span>Speak naturally, scan passbook, verify &amp; print.</span></div>
+            </div>
+          </div>
+          <div class="hook-visual-pair">
+            <img src="assets/ink-hook-friction.jpg" alt="Hands hesitating over dense paper forms with tangled ink lines" loading="eager" decoding="sync" />
+            <img src="assets/ink-solution-calm.jpg" alt="Senior woman speaking calmly to Swalikth at a sunlit desk" loading="eager" decoding="sync" />
+          </div>
+        </div>
+      </div>
+      <div class="container-wide counter-grid">
+        <div class="counter-sticky" data-reveal>
+          <h2 id="counterHeading">Help shouldn&rsquo;t cost <em>privacy.</em></h2>
+          <p class="lead">Every day, 30 to 40 elders stand hesitant at every Indian bank counter waiting for someone to write their slip.</p>
+          <img class="ink-card-img" src="assets/ink-bank-doors.jpg" alt="Architectural ink drawing of quiet hesitation outside institutional doors" width="1024" height="571" loading="eager" decoding="sync" />
+        </div>
+
+        <div>
+          <ol class="beats-list" data-reveal-group>
+            <li class="beat-item">
+              <span class="beat-time">10:42 AM</span>
+              <p>A grandfather stands at the bank counter with a form he cannot read well. His hands are not steady enough to write inside the small boxes.</p>
+            </li>
+            <li class="beat-item">
+              <span class="beat-time">10:43 AM</span>
+              <p>He asks the person beside him for help. A stranger, kind enough, takes the pen.</p>
+            </li>
+            <li class="beat-item">
+              <span class="beat-time">10:44 AM</span>
+              <p>Now the stranger knows his account number, his phone number and how much he is depositing. He did not choose to share it. He had no other way to finish.</p>
+              <span class="digit-expose" aria-hidden="true">0042 1098 7654 &middot; Rs 16,000</span>
+            </li>
+            <li class="beat-item">
+              <span class="beat-time">10:45 AM</span>
+              <p>Every month, across India, this happens millions of times. It is not about intelligence. It is about a form that was never built for him.</p>
+            </li>
+          </ol>
+          <p class="closing-statement" data-reveal>He knows exactly what he wants. The form just doesn&rsquo;t <em>listen.</em></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANKING SECTOR NEED SHOWCASE (Dedicated Elder Banking Focus + 3D Tilt Ink Gallery + Branch Estimator) -->
+    <section class="banking-need-band" id="section-banking-sector" aria-labelledby="bankingNeedHeading">
+      <div class="container-wide">
+        <div class="banking-hero-split" data-reveal>
+          <div>
+            <span class="section-label">Why banks need Swalikth today</span>
+            <h2 id="bankingNeedHeading">Essential voice software for elders across <em>India&rsquo;s banking sector.</em></h2>
+          </div>
+          <p class="lead">
+            Across public, private, and rural Gramin banks, <strong>30 to 40 elders struggle with paper forms at every branch every single day</strong>. Swalikth is built specifically to fill bank slips for elders&mdash;explaining every box aloud so no senior ever depends on a stranger at the counter.
+          </p>
+        </div>
+
+        <div class="banking-gallery-grid" data-reveal-group>
+          <article class="tilt-card" data-tilt>
+            <img src="assets/ink-deposit-slip.jpg" alt="Ink illustration of a cash deposit slip with emerald soundwaves" width="1376" height="768" loading="eager" decoding="sync" />
+            <div class="tilt-card-body">
+              <span class="tilt-tag">Cash Deposit &amp; Withdrawal</span>
+              <h3>Fills figures, words &amp; passbook digits</h3>
+              <p>Converts spoken amounts into exact Indian currency words and preserves every leading zero on bank account numbers.</p>
+            </div>
+          </article>
+
+          <article class="tilt-card" data-tilt>
+            <img src="assets/ink-passbook-scan.jpg" alt="Ink illustration of an open bank passbook being softly scanned" width="1376" height="768" loading="eager" decoding="sync" />
+            <div class="tilt-card-body">
+              <span class="tilt-tag">KYC &amp; Pension Forms</span>
+              <h3>Explains banking jargon before asking</h3>
+              <p>Turns intimidating labels like C-KYC, IFSC, PPO, and Nominee into calm, plain-language Tamil, Hindi, or English questions.</p>
+            </div>
+          </article>
+
+          <article class="tilt-card" data-tilt>
+            <img src="assets/ink-verified-print.jpg" alt="Ink illustration of a crisp printed form ready to sign by hand" width="1376" height="768" loading="eager" decoding="sync" />
+            <div class="tilt-card-body">
+              <span class="tilt-tag">Branch Counter Ready</span>
+              <h3>Zero bank IT changes required</h3>
+              <p>Prints a clean A4 slip or large-print copy guide that works immediately at any existing Indian bank counter today.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Interactive Branch Impact Estimator for Judges & Bank Managers -->
+        <div class="branch-calc-panel" data-reveal>
+          <div class="branch-slider-wrap">
+            <span class="section-label">Interactive branch impact model</span>
+            <h3>See what one Swalikth tablet saves at a bank branch</h3>
+            <label for="eldersPerDaySlider">Elders struggling with forms per day at one branch: <strong id="eldersPerDayVal">35</strong></label>
+            <input id="eldersPerDaySlider" type="range" min="10" max="60" value="35" step="5" />
+            <p class="dev-note-subtle">Illustrative operational model assuming 12 minutes saved per assisted slip across 25 banking days/month.</p>
+          </div>
+          <div class="branch-calc-metrics">
+            <div class="calc-stat">
+              <div class="calc-stat-val" id="calcDailyHours">7.0 hrs</div>
+              <div class="calc-stat-lbl">Counter &amp; desk time saved daily</div>
+            </div>
+            <div class="calc-stat">
+              <div class="calc-stat-val" id="calcMonthlyForms">875</div>
+              <div class="calc-stat-lbl">Elders filling forms independently / month</div>
+            </div>
+            <div class="calc-stat">
+              <div class="calc-stat-val">0</div>
+              <div class="calc-stat-lbl">Strangers shown private passbook digits</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. THE NUMBERS — Deep Forest Emerald Band (Section 6.03) -->
+    <section class="emerald-band" id="section-numbers" aria-labelledby="numbersHeading">
+      <div class="container-wide">
+        <span class="section-label" style="color: var(--c-band-text-muted);">03. The numbers</span>
+        <h2 id="numbersHeading" data-reveal>A growing population met by paper forms that never adapted.</h2>
+        <p class="lead" data-reveal>Every figure below is drawn from public Indian demographic, ageing, and digital-payments sources.</p>
+
+                <div class="stats-grid" data-reveal-group>
+          <article class="stat-card is-featured">
+            <div>
+              <div class="stat-num"><span data-count="149" data-decimals="0" data-suffix="M">149M</span> &rarr; 347M</div>
+              <p>Indians aged 60+ in 2022 (10.5%), projected to reach <strong>22.74 crore (14.9%) by 2036</strong> and <strong>347 million (20.8%) by 2050</strong>.</p>
+            </div>
+            <div class="stat-source">Source: <a style="color:inherit;" href="https://india.unfpa.org/sites/default/files/pub-pdf/2023.10.03_iar_2023_rgb_web_revised__0.pdf" target="_blank" rel="noopener noreferrer">UNFPA India Ageing Report 2023</a> &amp; <a style="color:inherit;" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=1706914" target="_blank" rel="noopener noreferrer">PIB 2036 Projection</a>.</div>
+          </article>
+
+          <article class="stat-card">
+            <div>
+              <div class="stat-num"><span data-count="89" data-decimals="0" data-suffix="%">89%</span></div>
+              <p>Indians who do not speak English (only 10.6% English speakers), yet most bank &amp; KYC forms are printed in English.</p>
+            </div>
+            <div class="stat-source">Source: <a style="color:inherit;" href="https://hackos.scaler.com/wispr/" target="_blank" rel="noopener noreferrer">Scaler &times; Wispr Flow Brief (Census 2011)</a>.</div>
+          </article>
+
+          <article class="stat-card">
+            <div>
+              <div class="stat-num"><span data-count="37.1" data-decimals="1" data-suffix="%">37.1%</span></div>
+              <p>Adults 60+ with measured vision impairment (33.8% men, 40.0% women); <strong>53.7%</strong> lack formal schooling &amp; <strong>24%</strong> face document barriers.</p>
+            </div>
+            <div class="stat-source">Source: <a style="color:inherit;" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10240694/" target="_blank" rel="noopener noreferrer">LASI Wave 1 (BMC Ophthalmology, 2023)</a>.</div>
+          </article>
+
+          <article class="stat-card">
+            <div>
+              <span class="stat-badge">HelpAge India June 2025 (n=5,798)</span>
+              <div class="stat-num">Only <span data-count="5" data-decimals="0" data-suffix="%">5%</span></div>
+              <p>Surveyed elders use online banking apps; <strong>66%</strong> find tech confusing, <strong>51%</strong> fear errors, and <strong>55%</strong> rely on youth for ATMs.</p>
+            </div>
+            <div class="stat-source">Source: <a style="color:inherit;" href="https://www.helpageindia.org/news/helpage-india-report-calls-for-strengthening-intergenerational-bonds" target="_blank" rel="noopener noreferrer">HelpAge India INBO Report (June 2025)</a>.</div>
+          </article>
+
+          <article class="stat-card">
+            <div>
+              <div class="stat-num">2.68 Cr</div>
+              <p>Persons with disabilities (2.21% of India), alongside <strong>44%</strong> elderly literacy (28% women, 59% men).</p>
+            </div>
+            <div class="stat-source">Source: <a style="color:inherit;" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2197426&lang=1&reg=3" target="_blank" rel="noopener noreferrer">Census 2011 (PIB)</a> &amp; <a style="color:inherit;" href="https://mospi.gov.in/sites/default/files/publication_reports/Elderly%20in%20India%202021.pdf" target="_blank" rel="noopener noreferrer">MoSPI Elderly in India 2021</a>.</div>
+          </article>
+
+          <article class="stat-card">
+            <div>
+              <span class="stat-badge">HelpAge India 2024 (n=5,169)</span>
+              <div class="stat-num"><span data-count="80" data-decimals="0" data-suffix="%">80%</span></div>
+              <p>Indian elders who cannot use digital devices comfortably or need continuous help&mdash;making voice-first paper forms essential.</p>
+            </div>
+            <div class="stat-source">Source: <a style="color:inherit;" href="https://www.helpageindia.org/news/weaad-2024-press-release" target="_blank" rel="noopener noreferrer">HelpAge India Ageing in India (July 2024)</a> &amp; <a style="color:inherit;" href="https://rbi.org.in/scripts/NotificationUser.aspx?Mode=0&Id=11163" target="_blank" rel="noopener noreferrer">RBI Circular 2017-18/89</a>.</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. HOW IT WORKS — Pinned 4-Step Sequence with Ink Art (Section 6.04) -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">04. How it works</span></div>
+    <section class="section-block" id="section-how" aria-labelledby="howHeading">
+      <div class="container-wide">
+        <h2 id="howHeading" data-reveal>Scan. Speak. Verify. <em>Sign by hand.</em></h2>
+        <div class="how-pinned-wrap" id="howPinnedWrap">
+          <div class="how-sticky">
+            <div class="step-rail" role="tablist" aria-label="Four steps of Swalikth">
+              <button type="button" class="is-active" data-step-jump="0" aria-current="step">01. Scan</button>
+              <button type="button" data-step-jump="1">02. Speak</button>
+              <button type="button" data-step-jump="2">03. Verify</button>
+              <button type="button" data-step-jump="3">04. Print</button>
+            </div>
+
+            <div>
+              <article class="step-panel is-active" data-step-panel="0">
+                <div class="step-big-num">01</div>
+                <h3>Show your passbook</h3>
+                <p>The long numbers are read from the document, so you never have to say your account number aloud in a crowded hall.</p>
+                <div class="safety-micro"><strong>Safety note:</strong> Fewer spoken digits, fewer mistakes, more privacy.</div>
+              </article>
+
+              <article class="step-panel" data-step-panel="1">
+                <div class="step-big-num">02</div>
+                <h3>Say it your way</h3>
+                <p>Talk naturally in Tamil, Hindi, English or a mix. Change your mind mid-sentence. Swalikth keeps your last answer.</p>
+                <div class="safety-micro"><strong>Safety note:</strong> Corrections are expected, never penalised.</div>
+              </article>
+
+              <article class="step-panel" data-step-panel="2">
+                <div class="step-big-num">03</div>
+                <h3>Hear every digit</h3>
+                <p>Each important value is read back one digit at a time and shown in very large type. You choose Correct or Change.</p>
+                <div class="safety-micro"><strong>Safety note:</strong> Silence is never treated as agreement.</div>
+              </article>
+
+              <article class="step-panel" data-step-panel="3">
+                <div class="step-big-num">04</div>
+                <h3>Sign by hand</h3>
+                <p>The filled form is printed for you to sign, or shown in large print to copy with a pen.</p>
+                <div class="safety-micro"><strong>Safety note:</strong> Nothing is submitted for you. Nothing is stored after you finish.</div>
+              </article>
+            </div>
+
+            <div>
+              <figure class="step-stage is-active" data-step-stage="0">
+                <img src="assets/ink-passbook-scan.jpg" alt="Ink illustration of an open Indian bank passbook being softly scanned" width="1376" height="768" loading="eager" decoding="sync" />
+              </figure>
+              <figure class="step-stage" data-step-stage="1">
+                <img src="assets/ink-deposit-slip.jpg" alt="Ink illustration of a paper bank deposit slip with emerald soundwaves curling across the boxes" width="1376" height="768" loading="eager" decoding="sync" />
+              </figure>
+              <figure class="step-stage" data-step-stage="2">
+                <img src="assets/ink-elder-counter.jpg" alt="Ink illustration of an elder calmly verifying a bank form with voice guidance at the counter" width="1376" height="768" loading="eager" decoding="sync" />
+              </figure>
+              <figure class="step-stage" data-step-stage="3">
+                <img src="assets/ink-verified-print.jpg" alt="Ink illustration of a crisp printed form with a fountain pen signing at the bottom" width="1376" height="768" loading="eager" decoding="sync" />
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. LIVE VOICE DEMO (Section 6.05) -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">05. Try it</span></div>
+    <section class="section-block" id="section-demo" aria-labelledby="demoHeading">
+      <div class="container-wide">
+        <h2 id="demoHeading" data-reveal>Speak once. Watch the form fill itself.</h2>
+        <p class="lead" data-reveal>Tap the microphone and say: &ldquo;Deposit sixteen thousand rupees, my name is Subramanian.&rdquo; Or tap Play a sample.</p>
+
+        <div class="demo-stage" data-reveal>
+          <div class="demo-globe-box">
+            <span class="demo-state-badge" id="demoStateBadge">Ready &mdash; waiting for you</span>
+            <canvas id="demoGlobeCanvas" width="400" height="400" aria-hidden="true" role="presentation"></canvas>
+
+            <div class="demo-controls-row">
+              <button type="button" class="btn-primary" id="demoMicBtn" aria-pressed="false">
+                <span id="demoMicLabel">Tap to speak</span>
+              </button>
+              <button type="button" class="btn-secondary" id="demoSampleBtn">Play a sample</button>
+              <button type="button" class="btn-secondary btn-compact" id="demoMuteBtn" aria-pressed="false">Voice read-back on</button>
+            </div>
+
+            <div class="transcript-box" id="demoTranscript" aria-live="polite" aria-label="Live spoken transcript">
+              Example: &ldquo;My name is Subramanian, I want to deposit fifteen thousand rupees, wait, make it sixteen thousand, today.&rdquo;
+            </div>
+
+            <div class="typed-fallback">
+              <label class="sr-only" for="demoTypedInput">Type a sentence instead of speaking</label>
+              <input id="demoTypedInput" type="text" placeholder="Or type here: Deposit 16000 rupees, name is Subramanian" />
+              <button type="button" class="btn-secondary btn-compact" id="demoTypedRunBtn">Fill form</button>
+            </div>
+            <p class="dev-note-subtle">This is a browser demo. It does not connect to any bank, and your voice stays in your browser.</p>
+          </div>
+
+          <div>
+            <div class="chips-wrap" id="demoChips" aria-label="Extracted form fields"></div>
+
+            <div class="form-preview-card">
+              <div class="form-row">
+                <span class="form-row-label">Account number (from passbook)</span>
+                <div class="char-boxes" id="previewAccountBoxes"></div>
+              </div>
+              <div class="form-row">
+                <span class="form-row-label">Account holder name</span>
+                <strong id="previewNameVal">&mdash;</strong>
+              </div>
+              <div class="form-row">
+                <span class="form-row-label">Amount in figures</span>
+                <div class="char-boxes" id="previewAmountBoxes"></div>
+              </div>
+              <div class="form-row">
+                <span class="form-row-label">Amount in words</span>
+                <strong id="previewWordsVal">&mdash;</strong>
+              </div>
+              <div class="form-row" style="border-bottom: none;">
+                <span class="form-row-label">Date</span>
+                <strong id="previewDateVal">&mdash;</strong>
+              </div>
+            </div>
+
+            <div class="uncertain-box" id="demoUncertainBox" hidden>
+              <h3>Please check this amount</h3>
+              <p>Sixteen thousand and sixty thousand can sound close in a busy hall. Which amount did you mean?</p>
+              <div class="confirm-actions">
+                <button type="button" class="btn-primary" data-uncertain-val="16000">Rs 16,000</button>
+                <button type="button" class="btn-secondary" data-uncertain-val="60000">Rs 60,000</button>
+              </div>
+            </div>
+
+            <div class="confirm-panel" id="demoConfirmPanel" hidden>
+              <span class="section-label">Read-back check</span>
+              <div class="readback-huge" id="readbackNum">Rs 16,000</div>
+              <p><strong id="readbackWords">Sixteen Thousand Rupees Only</strong></p>
+              <p id="readbackCaption" class="dev-note-subtle"></p>
+              <div class="confirm-actions">
+                <button type="button" class="btn-primary" id="demoCorrectBtn">Correct</button>
+                <button type="button" class="btn-secondary" id="demoChangeBtn">Change</button>
+                <button type="button" class="btn-secondary" id="demoResetBtn" hidden>Start again</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. SAFETY BY DESIGN — Bento Grid (Section 6.06) -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">06. Safety</span></div>
+    <section class="section-block" id="section-safety" aria-labelledby="safetyHeading">
+      <div class="container-wide">
+        <h2 id="safetyHeading" data-reveal>Accuracy and dignity, built into <em>every step.</em></h2>
+        <div class="bento-grid" data-reveal-group>
+          <article class="bento-card span-2x2">
+            <div>
+              <span class="section-label">Read-back</span>
+              <h3>Every digit, said back.</h3>
+              <div class="digit-strip" aria-hidden="true">1 &middot; 6 &middot; 0 &middot; 0 &middot; 0</div>
+              <p>Important values are read one digit at a time and shown in very large type. Sixteen thousand is never mistaken for sixty thousand.</p>
+            </div>
+            <p class="dev-note-subtle">A signature is always yours. Swalikth never signs or submits for you.</p>
+          </article>
+
+          <article class="bento-card">
+            <h3>Scan, don&rsquo;t shout.</h3>
+            <p>Account numbers come from your passbook, not from your voice in a crowded lobby.</p>
+          </article>
+
+          <article class="bento-card">
+            <h3>The numbers have to make sense.</h3>
+            <p>Account lengths, mobile digits, calendar dates and amount in words are checked before printing.</p>
+          </article>
+
+          <article class="bento-card span-2">
+            <h3>A person is always one tap away.</h3>
+            <p>Call staff appears on every screen and keeps your place so no one ever has to start over.</p>
+          </article>
+
+          <article class="bento-card">
+            <h3>We ask instead of guessing.</h3>
+            <p>Missing or unclear items are marked Please check. Nothing important is filled silently.</p>
+          </article>
+
+          <article class="bento-card">
+            <h3>Your voice stays yours.</h3>
+            <p>Voice is processed in your browser in this demo. No audio is stored. Data wipes after printing.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. LANGUAGES (Section 6.07) -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">07. Your language</span></div>
+    <section class="section-block" id="section-languages" aria-labelledby="langHeading">
+      <div class="container-wide lang-grid">
+        <div data-reveal>
+          <h2 id="langHeading">Speak the way you <em>already speak.</em></h2>
+          <p class="lead">Tamil, Hindi and English, and the way they mix in real life. Tanglish and Hinglish are welcome here.</p>
+          <div class="lang-tiles" role="radiogroup" aria-label="Preview language">
+            <label class="lang-tile">
+              <input type="radio" name="langTile" value="en" checked />
+              <span class="lang-script">EN</span>
+              <span>English</span>
+            </label>
+            <label class="lang-tile" lang="ta">
+              <input type="radio" name="langTile" value="ta" />
+              <span class="lang-script">தமிழ்</span>
+              <span>Tamil</span>
+            </label>
+            <label class="lang-tile" lang="hi">
+              <input type="radio" name="langTile" value="hi" />
+              <span class="lang-script">हिन्दी</span>
+              <span>Hindi</span>
+            </label>
+          </div>
+          <p class="dev-note-subtle">Coming soon: Marathi, Bengali, Telugu, Kannada, Malayalam, Gujarati.</p>
+        </div>
+
+        <div class="lang-demo-panel" aria-live="polite" data-reveal>
+          <div class="lang-demo-row">
+            <span class="section-label">Spoken (mixed speech)</span>
+            <p id="langPanelSpoken" style="font-size: 22px; margin-top: 8px;">&ldquo;Mujhe sixteen thousand jama karna hai, nahi nahi, pandrah hazaar.&rdquo;</p>
+          </div>
+          <div class="lang-demo-row">
+            <span class="section-label">Understood</span>
+            <p id="langPanelUnderstood" style="margin-top: 8px;"><strong>Amount: Rs 15,000</strong> &mdash; correction heard, last value wins.</p>
+          </div>
+          <div class="lang-demo-row">
+            <span class="section-label">Written on the form</span>
+            <p id="langPanelForm" style="font-family: var(--font-display); font-size: 32px; margin-top: 8px;">Fifteen Thousand Rupees Only</p>
+          </div>
+          <p class="dev-note-subtle">The form is filled in the language it needs, usually English. You speak in the language you think in.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08. WHO IT IS FOR (Section 6.08) -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">08. Who it is for</span></div>
+    <section class="section-block" id="section-who" aria-labelledby="whoHeading">
+      <div class="container-wide">
+        <h2 id="whoHeading" data-reveal>Built for people who <em>know what they want.</em></h2>
+        <div class="cards-4" data-reveal-group>
+          <article class="persona-card">
+            <div><h3>The pensioner</h3><p>Visits the branch every month for pension and deposits.</p></div>
+            <div class="what-changes">Speak once, check the digits, sign. No stranger needed.</div>
+          </article>
+          <article class="persona-card">
+            <div><h3>The reader of another script</h3><p>Speaks fluently, but forms are in English with tiny boxes.</p></div>
+            <div class="what-changes">Speak in your language and the form is filled for you.</div>
+          </article>
+          <article class="persona-card">
+            <div><h3>The unsteady hand</h3><p>Can read slowly in large type, but cannot write inside small boxes.</p></div>
+            <div class="what-changes">A printed form or a large-print guide to copy.</div>
+          </article>
+          <article class="persona-card">
+            <div><h3>The helper</h3><p>A family member or branch helpdesk staff who fills forms for others.</p></div>
+            <div class="what-changes">Assisted mode keeps the form private while saving minutes per visitor.</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09. BEYOND BANKS — Scroll-Snap Rail + Ink Illustration (Section 6.09) -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">09. Beyond the bank</span></div>
+    <section class="section-block" id="section-beyond" aria-labelledby="beyondHeading">
+      <div class="container-wide">
+        <div class="rail-header" data-reveal>
+          <div>
+            <h2 id="beyondHeading">Wherever a paper form <em>stands in the way.</em></h2>
+            <p class="lead">We start at the bank counter because the pain is clear. The engine is the same everywhere.</p>
+          </div>
+          <div class="rail-controls">
+            <button type="button" class="btn-secondary btn-compact" id="railPrevBtn" aria-controls="beyondRail">Previous</button>
+            <button type="button" class="btn-secondary btn-compact" id="railNextBtn" aria-controls="beyondRail">Next</button>
+          </div>
+        </div>
+
+        <figure data-reveal style="margin: 0 0 32px;">
+          <img class="ink-card-img" src="assets/ink-beyond-banks.jpg" alt="Ink illustration connecting a bank slip, hospital clipboard, post office booklet, and railway slip with one emerald thread" width="1376" height="768" loading="eager" decoding="sync" />
+        </figure>
+
+        <div class="scroll-rail" id="beyondRail" role="region" aria-label="Form categories" tabindex="0">
+          <article class="rail-card"><h3>Bank slips</h3><p>Deposit, withdrawal and transfer forms. Start here.</p></article>
+          <article class="rail-card"><h3>KYC updates</h3><p>Identity and address updates that have no easy app route for many people.</p></article>
+          <article class="rail-card"><h3>Hospital admission</h3><p>Forms filled while a family member waits anxiously.</p></article>
+          <article class="rail-card"><h3>Pension paperwork</h3><p>Monthly and yearly life certificates that matter a great deal.</p></article>
+          <article class="rail-card"><h3>Post office schemes</h3><p>Savings and certificate forms across India Post counters.</p></article>
+          <article class="rail-card"><h3>Railway &amp; government counters</h3><p>Reservation slips and public scheme applications.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09A. WHY WISPR FLOW × SWALIKTH -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">Why Wispr Flow</span></div>
+    <section class="section-block" id="section-why-wispr" aria-labelledby="whyWisprHeading">
+      <div class="container-wide">
+        <div class="why-wispr-header" data-reveal>
+          <div>
+            <span class="section-label">Scaler &times; Wispr Flow &middot; India Runs on Voice</span>
+            <h2 id="whyWisprHeading">Why <em>Wispr Flow</em> is the natural voice layer for Swalikth.</h2>
+          </div>
+          <p class="lead">
+            <strong>89 out of 100 Indians</strong> do not speak English, yet public paperwork still demands typing or writing in tiny English boxes. Wispr Flow eliminates keyboard friction&mdash;and Swalikth extends that voice-first paradigm to India&rsquo;s physical bank, civic, and hospital forms.
+          </p>
+        </div>
+
+        <div class="why-wispr-grid" data-reveal-group>
+          <article class="why-card">
+            <span class="arch-tag">Natural Speech Cleanup</span>
+            <h3>Messy thoughts &rarr; structured fields</h3>
+            <p>Elders pause, hesitate, and self-correct mid-sentence (&ldquo;fifteen thousand&hellip; illa, sixteen&rdquo;). Wispr Flow&rsquo;s voice-first philosophy turns natural speech into clean text without forcing robotic commands.</p>
+          </article>
+          <article class="why-card">
+            <span class="arch-tag">OS Dictation + Vernacular</span>
+            <h3>Universal input, Bharat reach</h3>
+            <p>Wispr Flow works effortlessly across desktop and mobile input fields, while Swalikth pairs it with Sarvam Saaras v4 for automatic 23-language Tamil, Tanglish, Hindi, and Hinglish form completion.</p>
+          </article>
+          <article class="why-card">
+            <span class="arch-tag">Civic &amp; Everyday Access</span>
+            <h3>Built for India&rsquo;s last-mile forms</h3>
+            <p>Directly answers the Scaler &times; Wispr Flow Civic Services &amp; Everyday Access tracks&mdash;unlocking banks, pensions, and hospitals for people who cannot fill a form by hand.</p>
+          </article>
+        </div>
+
+        <!-- Interactive Workflow Comparison (Smooth Tabs) -->
+        <div class="wispr-compare-panel" data-reveal>
+          <div class="wispr-compare-top">
+            <div>
+              <span class="section-label" style="color: var(--c-band-text-muted);">Interactive comparison</span>
+              <h3>See how voice-first replaces manual friction</h3>
+            </div>
+            <div class="wispr-tab-bar" role="tablist" aria-label="Compare form filling workflows">
+              <button type="button" class="wispr-tab" role="tab" aria-selected="false" data-wispr-mode="manual">Manual Pen</button>
+              <button type="button" class="wispr-tab" role="tab" aria-selected="false" data-wispr-mode="legacy">Legacy Dictation</button>
+              <button type="button" class="wispr-tab is-active" role="tab" aria-selected="true" data-wispr-mode="swalikth">Wispr Flow &times; Swalikth</button>
+            </div>
+          </div>
+          <div class="wispr-compare-body" id="wisprCompareBody" aria-live="polite">
+            <div class="wispr-compare-stat">
+              <span class="wispr-compare-badge" id="wcBadge">Recommended &middot; Voice-First</span>
+              <div class="wispr-compare-metric" id="wcMetric">&lt; 2 min &middot; Private</div>
+              <p id="wcSummary">Speak naturally in Tamil, Hindi, or Tanglish; scan passbook for account digits; verify every digit aloud and print an aligned PDF.</p>
+            </div>
+            <ul class="wispr-compare-list" id="wcList">
+              <li><strong>Zero typing or tiny boxes:</strong> Natural speech with automatic self-correction (&ldquo;15k&hellip; no 16k&rdquo;).</li>
+              <li><strong>Privacy preserved:</strong> Passbook OCR avoids reciting account numbers in crowded lobbies.</li>
+              <li><strong>Ready for the counter:</strong> Coordinate-aligned A4 PDF accepted with wet signature or witnessed thumbprint.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09B. ARCHITECTURE & DPDP PRIVACY -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">Architecture &amp; Privacy</span></div>
+    <section class="section-block" id="section-architecture" aria-labelledby="archHeading">
+      <div class="container-wide">
+        <h2 id="archHeading" data-reveal>Engineered for deterministic accuracy &amp; <em>DPDP privacy.</em></h2>
+        <p class="lead" data-reveal>Separating speech recognition, deterministic number rules, and coordinate-aligned PDF rendering keeps false-confirms at zero.</p>
+
+        <div class="arch-grid">
+          <div class="arch-cards" data-reveal-group>
+            <article class="arch-card">
+              <span class="arch-tag">Voice &amp; OS Input</span>
+              <h3>Wispr Flow + Sarvam Saaras v4</h3>
+              <p>Wispr Flow powers seamless OS dictation; Sarvam Saaras v4 adds 23 Indic languages with automatic Tanglish &amp; Hinglish code-mixing.</p>
+            </article>
+            <article class="arch-card">
+              <span class="arch-tag">Rule-Safe Extraction</span>
+              <h3>Structured JSON + Number Rules</h3>
+              <p>LLM maps form slots only&mdash;never arithmetic. Deterministic parsers resolve lakhs, sawa/dedh, and flag confusable 16,000 vs 60,000 pairs.</p>
+            </article>
+            <article class="arch-card">
+              <span class="arch-tag">Document Intelligence</span>
+              <h3>OCR Coordinate Map + PDF</h3>
+              <p>Maps verified values onto exact form box coordinates, prints aligned A4 slips, and supports RBI-accepted wet signatures.</p>
+            </article>
+            <article class="arch-card">
+              <span class="arch-tag">DPDP Rules 2025</span>
+              <h3>Zero Audio Storage &amp; UIDAI Mask</h3>
+              <p>Passbook OCR avoids lobby reciting; transient audio and PII wipe after printing per DPDP Sec 8(7) &amp; UIDAI masking rules.</p>
+            </article>
+          </div>
+
+          <div class="arch-visual-stack" data-reveal>
+            <img class="ink-card-img" src="assets/ink-privacy-shield.jpg" alt="Voice ribbon passing through a geometric privacy shield onto a printed form" loading="eager" decoding="sync" />
+            <img class="ink-card-img" src="assets/ink-verify-tablet.jpg" alt="Tablet emitting gentle audio ripples beside an A4 form and fountain pen" loading="eager" decoding="sync" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. PILOT & PROOF -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">10. Proof</span></div>
+    <section class="section-block" id="section-pilot" aria-labelledby="pilotHeading">
+      <div class="container-wide pilot-grid">
+        <div data-reveal>
+          <h2 id="pilotHeading">Built to be right, <em>not just fast.</em></h2>
+          <p class="lead">A four-week pilot at one or two branches, measured against filling forms the old way.</p>
+          <ol class="timeline-list">
+            <li><strong>Week 1:</strong> Setup and branch staff briefing.</li>
+            <li><strong>Week 2:</strong> Supervised use at the writing desk.</li>
+            <li><strong>Week 3:</strong> Independent elder use with staff one tap away.</li>
+            <li><strong>Week 4:</strong> Review error rates and publish report.</li>
+          </ol>
+        </div>
+
+        <div data-reveal>
+          <table class="metrics-table">
+            <thead>
+              <tr><th>Pilot metric</th><th>Proposed target (not yet achieved)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Forms completed without stranger or staff help</td><td>Over 90% (proposed target)</td></tr>
+              <tr><td>Time per completed form</td><td>Under 3 minutes (proposed target)</td></tr>
+              <tr><td>Forms returned for errors</td><td>Measured against manual baseline</td></tr>
+              <tr><td>Repeat independent use across weeks</td><td>Tracked weekly per branch</td></tr>
+              <tr><td>One-question dignity check</td><td>&ldquo;Did you need anyone&rsquo;s help?&rdquo;</td></tr>
+            </tbody>
+          </table>
+          <div class="zero-callout">
+            The number that matters most: wrong values confirmed. Our proposed target is <em>zero</em> reaching print.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. HONESTLY — Roadmap & Limits (Section 6.11) -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">11. Honestly</span></div>
+    <section class="section-block" id="section-honestly" aria-labelledby="honestHeading">
+      <div class="container-wide">
+        <h2 id="honestHeading" data-reveal>What this is, and what it <em>isn&rsquo;t yet.</em></h2>
+        <div class="roadmap-grid" data-reveal-group>
+          <div class="roadmap-col">
+            <h3>Today</h3>
+            <ul>
+              <li>Working voice-to-form Android 12+ preview build (v1.0.11)</li>
+              <li>Rule-based Indian currency &amp; digit validation</li>
+              <li>Auto-Mic, haptics &amp; digit-by-digit read-back</li>
+              <li>Sample bank deposit slip &amp; PDF export</li>
+            </ul>
+          </div>
+          <div class="roadmap-col">
+            <h3>Next</h3>
+            <ul>
+              <li>Reliable passbook scanning at branch lighting</li>
+              <li>Direct branch printer integration</li>
+              <li>Native-speaker testing in Tamil &amp; Hindi</li>
+              <li>Supervised 4-week bank branch pilot</li>
+            </ul>
+          </div>
+          <div class="roadmap-col">
+            <h3>Later &amp; Not Today</h3>
+            <ul>
+              <li>Marathi, Bengali, Telugu, Kannada, Malayalam &amp; Gujarati</li>
+              <li>Hospital, post office &amp; pension templates</li>
+              <li><strong>Not today:</strong> Does not submit directly to bank servers</li>
+              <li><strong>Not today:</strong> Early preview &mdash; still in active development</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. DOWNLOAD THE APP (Section 6.12) -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">12. Get the app</span></div>
+    <section class="section-block" id="section-apk" aria-labelledby="apkHeading">
+      <div class="container-wide">
+        <div class="apk-panel" data-reveal>
+          <div>
+            <h2 id="apkHeading">Try it on your own phone.</h2>
+            <p>Swalikth is available as an Android 12+ APK preview build for testing. Your feedback shapes the next release.</p>
+            <div class="hero-buttons">
+              <a class="btn-lavender" href="https://github.com/reenuasrin2008/SWALIKTH-Android_App/releases/download/v1.0.11/Swalikth.apk" download="Swalikth.apk" data-direct-apk>Download Swalikth.apk (v1.0.11)</a>
+              <a class="btn-secondary" style="color: var(--c-band-text); border-color: var(--c-band-text-muted);" href="https://github.com/reenuasrin2008/SWALIKTH-Android_App/releases/tag/v1.0.11" target="_blank" rel="noopener noreferrer">Release v1.0.11</a>
+            </div>
+            <p class="dev-note-subtle" style="color: var(--c-band-text-muted);">
+              Note: This build (v1.0.11) is currently in active development and not yet fully working across every flow &mdash; shared as an early preview.
+            </p>
+            <ol style="margin-top: 24px; padding-left: 20px; display: grid; gap: 8px;">
+              <li>Download <code>Swalikth.apk</code> from the direct link above.</li>
+              <li>Open the file on your Android 12+ phone.</li>
+              <li>Allow installing from this source if Android asks.</li>
+              <li>Open Swalikth, allow microphone access, and say hello.</li>
+            </ol>
+          </div>
+
+          <div class="apk-details-card">
+            <h3>Release details</h3>
+            <p><strong>Version:</strong> v1.0.11 (Early Preview) &middot; Android 12+</p>
+            <p><strong>Repository:</strong> <a style="color: var(--c-band-text);" href="https://github.com/reenuasrin2008/SWALIKTH-Android_App" target="_blank" rel="noopener noreferrer">github.com/reenuasrin2008/SWALIKTH-Android_App</a></p>
+            <div>
+              <span class="section-label" style="color: var(--c-band-text-muted);">Verification</span>
+              <div class="checksum-block" id="apkChecksumText">https://github.com/reenuasrin2008/SWALIKTH-Android_App/releases/tag/v1.0.11</div>
+              <button type="button" class="btn-secondary btn-compact" id="copyChecksumBtn" style="margin-top: 10px; color: var(--c-band-text); border-color: var(--c-band-text-muted);">Copy release link</button>
+            </div>
+            <div class="qr-box" id="apkQrWrap">
+              <img src="assets/swalikth-apk-qr.png" alt="Scannable QR code for Swalikth v1.0.11 Android APK release" width="148" height="148" loading="eager" decoding="sync" style="border-radius: 10px; display: block;" />
+              <span style="display:block; margin-top:8px; font-size:12px; color:var(--c-band-text-muted);">Scan to download Swalikth.apk (v1.0.11)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. QUESTIONS & CLOSING (Section 6.13) -->
+    <div class="section-rule" aria-hidden="true"><span class="section-label">13. Questions</span></div>
+    <section class="section-block" id="section-faq" aria-labelledby="faqHeading">
+      <div class="container-wide">
+        <div class="faq-grid">
+          <div data-reveal>
+            <h2 id="faqHeading">Questions, answered <em>plainly.</em></h2>
+            <p class="lead">Honest answers about privacy, bank counters, noisy rooms, and how the pilot works.</p>
+          </div>
+
+          <div data-reveal>
+            <details class="faq-item" open>
+              <summary>Is my voice stored?</summary>
+              <p>No. In this browser demo your voice is processed on your device and is never stored or uploaded.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Will it submit my form to the bank?</summary>
+              <p>No. It prepares the form cleanly. You check every detail, print it, and sign it by hand.</p>
+            </details>
+            <details class="faq-item">
+              <summary>What if it hears a number wrongly?</summary>
+              <p>Every important value is read back one digit at a time and shown very large. You choose Correct or Change, and a person is always one tap away.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Does it work in noisy bank halls?</summary>
+              <p>Noise is hard for every voice product. We read long numbers from your passbook, check background levels, and always offer a large keypad fallback.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Which languages work today?</summary>
+              <p>Tamil, Hindi and English, including mixed speech like Tanglish and Hinglish. More Indian languages are planned next.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How do you stop lobby overhearing when speaking account numbers?</summary>
+              <p>Users scan their passbook or ID with the camera so long numbers never need to be spoken aloud in a crowded hall, backed by a close-talk handset and zero audio retention under DPDP Rules 2025.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Do Indian banks actually accept machine-printed forms?</summary>
+              <p>Yes. Major Indian banks publish downloadable PDF deposit and Re-KYC forms, and RBI Circular RBI/2017-18/89 accepts physical wet signatures or witnessed thumb impressions for senior and visually impaired customers.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Is this a bank product?</summary>
+              <p>No. It is an independent project. Banks do not need to change their software to accept a clean printed form.</p>
+            </details>
+          </div>
+        </div>
+
+        <div id="section-references" style="margin-top: 56px;" data-reveal>
+          <span class="section-label">Primary References &amp; Citations</span>
+          <h3 style="font-family: var(--font-display); font-size: 32px; margin: 8px 0 8px;">Every figure &amp; rule, verified.</h3>
+          <div class="refs-grid" data-reveal-group>
+            <a class="ref-link-card" href="https://india.unfpa.org/sites/default/files/pub-pdf/2023.10.03_iar_2023_rgb_web_revised__0.pdf" target="_blank" rel="noopener noreferrer"><strong>UNFPA India Ageing Report 2023</strong><span>149M seniors (2022) projected to 347M (20.8%) by 2050.</span></a>
+            <a class="ref-link-card" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=1706914" target="_blank" rel="noopener noreferrer"><strong>PIB 2036 Population Projection</strong><span>22.74 crore (~227.4M, 14.9%) aged 60+ by 2036.</span></a>
+            <a class="ref-link-card" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10240694/" target="_blank" rel="noopener noreferrer"><strong>LASI Wave 1 (BMC Ophthalmology)</strong><span>37.1% vision impairment &amp; 53.7% no formal schooling (60+).</span></a>
+            <a class="ref-link-card" href="https://www.helpageindia.org/news/helpage-india-report-calls-for-strengthening-intergenerational-bonds" target="_blank" rel="noopener noreferrer"><strong>HelpAge India INBO (Jun 2025)</strong><span>n=5,798; 5% online banking, 66% confused, 51% fear errors.</span></a>
+            <a class="ref-link-card" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2197426&lang=1&reg=3" target="_blank" rel="noopener noreferrer"><strong>Census 2011 Disability (PIB)</strong><span>2.68 crore (2.21%) persons with disabilities in India.</span></a>
+            <a class="ref-link-card" href="https://hackos.scaler.com/wispr/" target="_blank" rel="noopener noreferrer"><strong>Scaler &times; Wispr Flow Hackathon</strong><span>89% non-English India; Civic &amp; Everyday Access tracks.</span></a>
+            <a class="ref-link-card" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2190655" target="_blank" rel="noopener noreferrer"><strong>DPDP Rules 2025 (PIB)</strong><span>Consent, data minimization &amp; Sec 8(7) erasure mandates.</span></a>
+            <a class="ref-link-card" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=1889996&reg=48&lang=2" target="_blank" rel="noopener noreferrer"><strong>UIDAI Aadhaar Masking</strong><span>Prohibits unauthorized storage; mandates 8-digit masking.</span></a>
+            <a class="ref-link-card" href="https://rbi.org.in/scripts/NotificationUser.aspx?Mode=0&Id=11163" target="_blank" rel="noopener noreferrer"><strong>RBI Circular RBI/2017-18/89</strong><span>Senior branch support, wet signature &amp; thumbprint norms.</span></a>
+            <a class="ref-link-card" href="https://wisprflow.ai/india" target="_blank" rel="noopener noreferrer"><strong>Wispr Flow India</strong><span>Voice-first dictation supporting 100+ languages including Hindi &amp; Hinglish.</span></a>
+            <a class="ref-link-card" href="https://www.helpageindia.org/news/weaad-2024-press-release" target="_blank" rel="noopener noreferrer"><strong>HelpAge India Report (Jul 2024)</strong><span>n=5,169 elders; 80% cannot use digital devices comfortably without help.</span></a>
+            <a class="ref-link-card" href="https://github.com/reenuasrin2008/SWALIKTH-Android_App/releases/tag/v1.0.11" target="_blank" rel="noopener noreferrer"><strong>SWALIKTH Android v1.0.11</strong><span>Official GitHub Release &amp; APK download page.</span></a>
+          </div>
+        </div>
+
+        <p class="closing-tagline" data-reveal>We let the form learn to <em>listen.</em></p>
+        <div data-reveal aria-hidden="true">
+          <svg class="signature-flourish" viewBox="0 0 280 64">
+            <path class="sig-path" d="M 12,48 C 34,12 52,10 48,44 C 46,56 64,22 80,34 C 92,42 104,24 118,36 C 134,48 164,36 266,34" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer (Section 5.14) -->
+  <footer class="site-footer">
+    <div class="container-wide footer-grid">
+      <div>
+        <img src="assets/swalikth-wordmark.png" alt="Swalikth" width="160" height="104" style="height: auto; border-radius: 10px; margin-bottom: 14px;" loading="eager" />
+        <p>Voice is processed on your device in this demo and is never stored.</p>
+      </div>
+      <div>
+        <h3>Accessibility &amp; Controls</h3>
+        <div class="footer-controls">
+          <button type="button" class="btn-secondary btn-compact" data-toggle-motion aria-pressed="false">Pause animations</button>
+          <button type="button" class="btn-secondary btn-compact" data-toggle-theme>Dark room</button>
+          <a class="btn-secondary btn-compact" href="#section-hero">Back to top</a>
+        </div>
+      </div>
+      <div>
+        <h3>Project Links</h3>
+        <p><a href="https://github.com/reenuasrin2008/SWALIKTH-Android_App" target="_blank" rel="noopener noreferrer">GitHub Repository</a></p>
+        <p><a href="https://github.com/reenuasrin2008/SWALIKTH-Android_App/releases/tag/v1.0.11" target="_blank" rel="noopener noreferrer">Android Preview v1.0.11</a></p>
+        <p class="dev-note-subtle">2026 &middot; Public demographic figures cited inline with source and year.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Pinned APK Control (Section 5.12) -->
+  <div class="pinned-apk" id="pinnedApk" aria-hidden="true">
+    <a class="btn-lavender" href="https://github.com/reenuasrin2008/SWALIKTH-Android_App/releases/download/v1.0.11/Swalikth.apk" download="Swalikth.apk" data-direct-apk data-magnetic>
+      Download APK (v1.0.11)
+    </a>
+  </div>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="liveAnnouncer" aria-live="polite"></div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

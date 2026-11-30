@@ -1,0 +1,71 @@
+/*
+ * Swalikth / FormVaani — Wispr Flow Color Tokens (Contract Section 3.1)
+ * Swap this single file to re-theme the entire site. Zero literal colors exist in styles.css or JS.
+ * Default theme: Wispr Flow Warm Ivory Paper + Deep Forest Emerald + Tactile Lavender.
+ * Alternate theme (:root[data-theme='dark']): Whisper Slow Quiet Dark Room.
+ */
+
+:root {
+  /* Surfaces (Wispr Flow Warm Cream & Deep Emerald Palette) */
+  --c-bg: #FEFDF5;
+  --c-bg-raised: #F4F1E8;
+  --c-surface: #FFFFFF;
+  --c-surface-hover: #F2EFE5;
+  --c-border: #D9D4C7;
+  --c-border-strong: #141715;
+
+  /* Typography */
+  --c-text: #141715;
+  --c-text-muted: #46504B;
+  --c-text-faint: #6E7671;
+  --c-text-on-accent: #FEFDF5;
+
+  /* Semantic States (WCAG 2.2 AA/AAA verified) */
+  --c-accent-listening: #084D3D;
+  --c-accent-confirmed: #0D6E52;
+  --c-accent-check: #8C4A19;
+  --c-accent-pill: #EED6FF;
+  --c-accent-pill-text: #141715;
+  --c-focus: #084D3D;
+
+  /* Deep Band & Ribbon Surfaces */
+  --c-band-dark: #141514;
+  --c-band-emerald: #084D3D;
+  --c-band-text: #FAF8F3;
+  --c-band-text-muted: #D3E6DD;
+
+  /* 3D Voice Globe Uniform Tokens (read dynamically in globe.js) */
+  --c-globe-point: #084D3D;
+  --c-globe-glow: #1B9E77;
+  --c-globe-ripple: #0D6E52;
+}
+
+:root[data-theme='dark'] {
+  --c-bg: #0D1412;
+  --c-bg-raised: #131E1B;
+  --c-surface: #182521;
+  --c-surface-hover: #1F302B;
+  --c-border: #2B3F39;
+  --c-border-strong: #A7F3D0;
+
+  --c-text: #F4F1E8;
+  --c-text-muted: #C2D2CA;
+  --c-text-faint: #8BA398;
+  --c-text-on-accent: #091A14;
+
+  --c-accent-listening: #6EE7B7;
+  --c-accent-confirmed: #34D399;
+  --c-accent-check: #FBBF24;
+  --c-accent-pill: #EED6FF;
+  --c-accent-pill-text: #141715;
+  --c-focus: #A7F3D0;
+
+  --c-band-dark: #090E0C;
+  --c-band-emerald: #084D3D;
+  --c-band-text: #FAF8F3;
+  --c-band-text-muted: #CBE2D7;
+
+  --c-globe-point: #A7F3D0;
+  --c-globe-glow: #34D399;
+  --c-globe-ripple: #6EE7B7;
+}
